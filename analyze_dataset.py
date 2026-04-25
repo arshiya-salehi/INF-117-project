@@ -2,15 +2,13 @@ import os
 import re
 import subprocess
 
+from PIL import Image
+
 def get_image_dimensions(image_path):
-    """Uses the built-in Mac 'sips' tool to get dimensions without PIL."""
+    """Uses PIL to get dimensions."""
     try:
-        cmd = ["sips", "-g", "pixelWidth", "-g", "pixelHeight", image_path]
-        result = subprocess.run(cmd, capture_output=True, text=True)
-        output = result.stdout
-        width = re.search(r"pixelWidth: (\d+)", output).group(1)
-        height = re.search(r"pixelHeight: (\d+)", output).group(1)
-        return (int(width), int(height))
+        with Image.open(image_path) as img:
+            return img.size
     except:
         return None
 

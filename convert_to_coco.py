@@ -38,7 +38,7 @@ def get_bbox(points):
 
 def convert_to_coco():
     # Paths
-    BASE_DIR = "/Users/arshiyasalehi/Desktop/INF 117/dental_data"
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
     IMAGE_DIR = os.path.join(BASE_DIR, "images")
     LABEL_DIR = os.path.join(BASE_DIR, "labels")
     YAML_PATH = os.path.join(BASE_DIR, "data.yaml")
@@ -75,17 +75,21 @@ def convert_to_coco():
     random.shuffle(rare_class_imgs)
     random.shuffle(other_imgs)
     
-    # 80/20 split
-    split_idx_rare = int(len(rare_class_imgs) * 0.8)
-    split_idx_other = int(len(other_imgs) * 0.8)
+    # 60/20/20 split
+    train_idx_rare = int(len(rare_class_imgs) * 0.6)
+    val_idx_rare = int(len(rare_class_imgs) * 0.8)
     
-    train_imgs = rare_class_imgs[:split_idx_rare] + other_imgs[:split_idx_other]
-    val_imgs = rare_class_imgs[split_idx_rare:] + other_imgs[split_idx_other:]
+    train_idx_other = int(len(other_imgs) * 0.6)
+    val_idx_other = int(len(other_imgs) * 0.8)
+    
+    train_imgs = rare_class_imgs[:train_idx_rare] + other_imgs[:train_idx_other]
+    val_imgs = rare_class_imgs[train_idx_rare:val_idx_rare] + other_imgs[train_idx_other:val_idx_other]
+    test_imgs = rare_class_imgs[val_idx_rare:] + other_imgs[val_idx_other:]
     
     # Global annotation ID
     ann_id_counter = 0
 
-    for split_name, split_files in [("train", train_imgs), ("val", val_imgs)]:
+    for split_name, split_files in [("train", train_imgs), ("val", val_imgs), ("test", test_imgs)]:
         coco_output = {
             "info": {
                 "description": f"Dental Dataset {split_name} split",

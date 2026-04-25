@@ -2,7 +2,10 @@ import os
 import json
 from PIL import Image
 
-def verify_coco(split_name, base_dir="/Users/arshiyasalehi/Desktop/INF 117/dental_data/dataset"):
+def verify_coco(split_name, base_dir=None):
+    if base_dir is None:
+        base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dataset")
+    
     json_path = os.path.join(base_dir, "annotations", f"{split_name}.json")
     img_dir = os.path.join(base_dir, "images", split_name)
     
@@ -70,3 +73,4 @@ def verify_coco(split_name, base_dir="/Users/arshiyasalehi/Desktop/INF 117/denta
 if __name__ == "__main__":
     verify_coco("train")
     verify_coco("val")
+    verify_coco("test")
