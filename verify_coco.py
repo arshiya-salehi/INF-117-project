@@ -43,20 +43,49 @@ def verify_coco(split_name, base_dir=None):
         if len(poly) < 6:
             errors.append(f"Annotation {ann['id']} polygon has only {len(poly)} values.")
             
-    # 4. Dimension Mismatch
-    img_id_to_meta = {img['id']: img for img in data['images']}
+
+    # 4. Dimension Mismatch & TXT Cross-Check
+    orig_labels_dir = os.path.join(os.path.dirname(base_dir), "labels")
+    
+    # Map image IDs to their annotations for easier lookup
+    img_to_anns = {}
+    for ann in data['annotations']:
+        img_id = ann['image_id']
+        if img_id not in img_to_anns: img_to_anns[img_id] = []
+        img_to_anns[img_id].append(ann)
+
     for img_meta in data['images']:
         img_path = os.path.join(img_dir, img_meta['file_name'])
         if not os.path.exists(img_path):
             errors.append(f"Image file not found: {img_meta['file_name']}")
             continue
             
+        # Verify Dimensions
         with Image.open(img_path) as img:
             real_w, real_h = img.size
             if real_w != img_meta['width'] or real_h != img_meta['height']:
                 errors.append(f"Dimension mismatch for {img_meta['file_name']}: "
-                              f"JSON ({img_meta['width']}x{img_meta['height']}) vs "
-                              f"Actual ({real_w}x{real_h})")
+                              f"JSON ({img_meta['width']}x{img_meta['height']}) vs Actual ({real_w}x{real_h})")
+
+        # Cross-check with original .txt (if exists)
+        txt_name = os.path.splitext(img_meta['file_name'])[0] + ".txt"
+        txt_path = os.path.join(orig_labels_dir, txt_name)
+        
+        if os.path.exists(txt_path):
+            with open(txt_path, 'r') as f:
+                txt_lines = [l.strip() for l in f if l.strip()]
+            
+            json_anns = img_to_anns.get(img_meta['id'], [])
+            
+            if len(txt_lines) != len(json_anns):
+                errors.append(f"Instance count mismatch for {img_meta['file_name']}: "
+                              f"TXT ({len(txt_lines)}) vs JSON ({len(json_anns)})")
+            else:
+                # Basic class ID match check (order might differ, but we check if all classes are present)
+                txt_classes = sorted([int(line.split()[0]) for line in txt_lines])
+                json_classes = sorted([ann['category_id'] for ann in json_anns])
+                if txt_classes != json_classes:
+                    errors.append(f"Class mismatch for {img_meta['file_name']}: TXT {txt_classes} vs JSON {json_classes}")
 
     # 5. Summary
     if not errors:
