@@ -4,9 +4,7 @@ __pycache__/
 *$py.class
 
 # Data
-dataset/
-images/
-labels/
+# (Tracked in repository)
 
 # Local configuration
 .env
