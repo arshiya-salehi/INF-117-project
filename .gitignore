@@ -1,0 +1,30 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Data
+dataset/
+images/
+labels/
+
+# Local configuration
+.env
+.vscode/
+.idea/
+
+# Output and Logs
+output/
+logs/
+*.log
+
+# Models and weights
+*.pth
+*.pkl
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
