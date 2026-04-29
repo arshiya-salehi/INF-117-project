@@ -141,8 +141,8 @@ def build_config():
     # A100 has 40–80 GB — batch 4 is safe and faster than batch 2
     cfg.SOLVER.IMS_PER_BATCH  = 4
     cfg.SOLVER.BASE_LR        = 0.0005   # low LR for small medical dataset
-    cfg.SOLVER.MAX_ITER       = 8000     # ~24 passes over 327 images at batch 4
-    cfg.SOLVER.STEPS          = (5000, 7000)  # LR decay points
+    cfg.SOLVER.MAX_ITER       = 10000     # ~24 passes over 327 images at batch 4
+    cfg.SOLVER.STEPS          = (7000, 9000)  # LR decay points
     cfg.SOLVER.GAMMA          = 0.1
     cfg.SOLVER.WARMUP_ITERS   = 400
     cfg.SOLVER.WARMUP_FACTOR  = 1.0 / 1000
@@ -154,12 +154,29 @@ def build_config():
 
     # ── Output ───────────────────────────────────────────────────────────────
     cfg.OUTPUT_DIR = OUTPUT_DIR
+    cfg.TEST.EVAL_PERIOD = 500
 
     return cfg
 
 
 class DentalTrainer(DefaultTrainer):
     """Custom trainer that adds COCO evaluation on the val set."""
+    @classmethod
+    def build_train_loader(cls, cfg):
+        from detectron2.data import build_detection_train_loader, DatasetMapper
+        import detectron2.data.transforms as T
+        
+        # Add extra augmentations here
+        mapper = DatasetMapper(cfg, is_train=True, augmentations=[
+            T.ResizeShortestEdge(short_edge_length=(640, 800), sample_style='range'),
+            #T.RandomFlip(horizontal=True, vertical=True),
+            T.RandomFlip(horizontal=True, vertical=False),
+T.RandomFlip(horizontal=False, vertical=True),
+            T.RandomRotation(angle=[-15, 15]),  # Helps with tilted X-rays
+            T.RandomBrightness(0.8, 1.2),       # Helps with different X-ray exposures
+            T.RandomContrast(0.8, 1.2),
+        ])
+        return build_detection_train_loader(cfg, mapper=mapper)
 
     @classmethod
     def build_evaluator(cls, cfg, dataset_name, output_folder=None):
