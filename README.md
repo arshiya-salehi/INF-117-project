@@ -42,7 +42,10 @@ Install PyTorch for CUDA 12.1 (standard for A100):
 ```bash
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
 pip install -r requirements.txt
-pip install 'git+https://github.com/facebookresearch/detectron2.git'
+pip install ninja
+pip install pyyaml fvcore iopath
+pip install "setuptools<70"
+pip install --no-build-isolation 'git+https://github.com/facebookresearch/detectron2.git'
 ```
 
 ### 5. Verify Setup
